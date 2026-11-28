@@ -14,7 +14,7 @@ import {
 
 // Kanal 5 · Protokol X · k7-01 · "400 Bin Kişinin Parasıyla Kaybolan Çocuk: Thodex Dosyası"
 // Ses: Gemini TTS (Gacrux, gemini-3.8-flash-tts, 7 parça). Kelime zamanları faster-whisper (align_parts). tighten.
-// Kaynaklar: القناة 5/فيديوهات/k7-01b-thodex/بحث.md. Kurgu sadece kaynaklı olay; ölüm tek resmî cümle, yöntem yok.
+// Kaynaklar: القناة 2/فيديوهات/k7-01b-thodex/بحث.md. Kurgu sadece kaynaklı olay; ölüm tek resmî cümle, yöntem yok.
 
 const W = words as { text: string; start: number; end: number }[];
 const cue = makeCue(W);

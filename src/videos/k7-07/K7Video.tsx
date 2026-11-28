@@ -19,7 +19,7 @@ const cue = makeCue(W);
 const VOICE_END = W[W.length - 1].end;
 // المؤثرات (v2، 2026-11-25): Mixkit موحّدة العلو (-18 LUFS) بـ sfx/v3، وحدة بس للّقطة المميزة (قواعد تحليل حمزة).
 const SFX_VOL: Record<string, number> = {
-  "v3/impact": 0.32, "v3/boom": 0.34, "v3/thud": 0.3, "v3/hit": 0.26, "v3/logo": 0.3, "v3/whoosh": 0.2, "v3/whoosh2": 0.2,
+  "v3/impact": 0.16, "v3/boom": 0.16, "v3/thud": 0.15, "v3/hit": 0.14, "v3/logo": 0.3, "v3/whoosh": 0.2, "v3/whoosh2": 0.2,
   "v3/heart": 0.36, "v3/tick": 0.24, "v3/shutter": 0.3, "v3/shutter2": 0.3, "v3/keys": 0.16, "v3/paper": 0.28, "v3/page": 0.28,
   "v3/static": 0.12, "v3/ring": 0.22, "v3/sign": 0.25,
 };

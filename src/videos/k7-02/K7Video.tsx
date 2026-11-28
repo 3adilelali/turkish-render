@@ -14,7 +14,7 @@ import { S4 } from "./s4";
 
 // Kanal 5 · Protokol X · k7-02 v2 · "Hitler'e Sır Satan Uşağın Parası Neden Sahteydi?" (Çiçero · İlyas Bazna)
 // v2 (2026-11-19): gerçek fotoğraf + derinlikli paralaks + gerçek harita + soruşturma panosu. Işık patlaması/flaş YOK.
-// Ses: Gemini TTS (Gacrux), kelime zamanları: public/data/k7-02-words.json. Çalışma notları: القناة 5/دراسة-المونتاج-النهائية.md
+// Ses: Gemini TTS (Gacrux), kelime zamanları: public/data/k7-02-words.json. Çalışma notları: القناة 2/دراسة-المونتاج-النهائية.md
 
 const W = words as { text: string; start: number; end: number }[];
 const cue = makeCue(W);
