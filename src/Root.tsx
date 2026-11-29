@@ -30,6 +30,7 @@ import { K2R_19_SECONDS, K2RVideo19 } from "./videos/k2r-19/K2Video";
 import { K2R_20_SECONDS, K2RVideo20 } from "./videos/k2r-20/K2Video";
 import { Defter, DEFTER_SECONDS } from "./videos/k1-defter/Defter";
 import { Defter2A, Defter2B, Defter2C, DEFTER2_SECONDS } from "./videos/k1-defter2/Defter2";
+import { Gercek, GERCEK_SECONDS } from "./videos/k1-gercek/Gercek";
 
 const FPS = 30;
 const ready = async () => {
@@ -47,6 +48,7 @@ export const RemotionRoot: React.FC = () => (
     {video("K1Defter2A", Defter2A, DEFTER2_SECONDS)}
     {video("K1Defter2B", Defter2B, DEFTER2_SECONDS)}
     {video("K1Defter2C", Defter2C, DEFTER2_SECONDS)}
+    {video("K1Gercek", Gercek, GERCEK_SECONDS)}
     {video("K6Video05", K6Video05, K6_05_SECONDS)}
     {video("K8Video01", K8Video01, K8_01_SECONDS)}
     {video("K8Video03", K8Video03, K8_03_SECONDS)}
