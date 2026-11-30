@@ -11,6 +11,7 @@ import { K6_07_SECONDS, K6Video07 } from "./videos/k6-07/K6Video";
 import { K6_08_SECONDS, K6Video08 } from "./videos/k6-08/K6Video";
 import { K6_10_SECONDS, K6Video10 } from "./videos/k6-10/K6Video";
 import { K6_11_SECONDS, K6Video11 } from "./videos/k6-11/K6Video";
+import { K612_SECONDS, K612Video } from "./videos/k6-12/Video";
 import { K7_01_SECONDS, K7Video01 } from "./videos/k7-01/K7Video";
 import { K7_02_SECONDS, K7Video02 } from "./videos/k7-02/K7Video";
 import { K7_03_SECONDS, K7Video03 } from "./videos/k7-03/K7Video";
@@ -51,6 +52,7 @@ export const RemotionRoot: React.FC = () => (
     {video("K1Defter2C", Defter2C, DEFTER2_SECONDS)}
     {video("K1Gercek", Gercek, GERCEK_SECONDS)}
     {video("K6Video05", K6Video05, K6_05_SECONDS)}
+    {video("K6Video12", K612Video, K612_SECONDS)}
     {video("K8Video01", K8Video01, K8_01_SECONDS)}
     {video("K8Video03", K8Video03, K8_03_SECONDS)}
     {video("K6Video07", K6Video07, K6_07_SECONDS)}
