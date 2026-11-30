@@ -10,7 +10,7 @@ const [, , id, out, list, sc = "0.25"] = process.argv;
 const secs = list.split(",").map(Number);
 const tmp = path.resolve(".check/board-tmp");
 fs.mkdirSync(tmp, { recursive: true });
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts") });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), ...(process.env.PUBDIR ? { publicDir: process.env.PUBDIR } : {}) }); // PUBDIR = public صغير للتجارب
 const composition = await selectComposition({ serveUrl, id });
 const files = [];
 for (const [i, s] of secs.entries()) {
@@ -21,4 +21,6 @@ for (const [i, s] of secs.entries()) {
 const cols = 4, rows = Math.ceil(files.length / cols);
 execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "1", "-i", path.join(tmp, "%03d.png"), "-vf", `tile=${cols}x${rows}:padding=6:color=white`, "-frames:v", "1", out]);
 fs.rmSync(tmp, { recursive: true, force: true });
+// (2026-11-29) الـ bundle بينسخ public كله (~3.6 غيغا) لـ Temp: لازم ينمسح وإلا الديسك بيمتلي
+try { fs.rmSync(serveUrl, { recursive: true, force: true }); } catch {}
 console.log("OK", out);

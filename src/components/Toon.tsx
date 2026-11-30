@@ -34,7 +34,10 @@ export const TCam: React.FC<{ t: number; a: number; b: number; z?: [number, numb
   const e = c1 ?? c0;
   const sx = shake ? Math.sin(t * 53) * shake + Math.sin(t * 31) * shake * 0.6 : 0;
   const sy = shake ? Math.cos(t * 47) * shake : 0;
-  return <g transform={`translate(${960 + sx},${540 + sy}) scale(${zz}) translate(${-lerp(c0[0], e[0], k)},${-lerp(c0[1], e[1], k)})`}>{children}</g>;
+  // (2026-11-30) kamera sahnenin dışına taşmasın: yakınlaşınca merkez kenarlara kilitlenir (beyaz kenar görünmez)
+  const cl = (v: number, half: number, full: number) => (zz >= 1 ? Math.min(full - half / zz, Math.max(half / zz, v)) : v);
+  const cx = cl(lerp(c0[0], e[0], k), 960, 1920), cy = cl(lerp(c0[1], e[1], k), 540, 1080);
+  return <g transform={`translate(${960 + sx},${540 + sy}) scale(${zz}) translate(${-cx},${-cy})`}>{children}</g>;
 };
 
 export const TDefs: React.FC = () => (
@@ -70,11 +73,13 @@ export type Brow = "none" | "worried" | "angry" | "up";
 export type Mouth = "smile" | "grin" | "open" | "flat" | "frown" | "o" | "none";
 export type Outfit = {
   top: string; top2?: string; shoes?: string; kind?: "hoodie" | "coat" | "jersey" | "sweater" | "vest" | "robe" | "suit";
-  hair?: "none" | "ponytail" | "ponytail2" | "braids" | "scarf" | "white" | "cap" | "band" | "bun" | "long" | "fez" | "kalpak" | "turban" | "fedora"; hairColor?: string;
+  hair?: "none" | "ponytail" | "ponytail2" | "braids" | "scarf" | "white" | "cap" | "band" | "bun" | "long" | "fez" | "kalpak" | "turban" | "fedora" | "curly" | "bald"; hairColor?: string;
   glasses?: boolean; mustache?: boolean; gloves?: boolean; number?: string; inner?: string; beard?: string; sash?: string; mustacheColor?: string;
   bulk?: number; // k2r-18: geniş omuz/kol (Bayram Dayı)
   neck?: string; // k2r-18: boyun atkısı rengi (Defne)
   tie?: string; // k2r-18: saç tokası rengi
+  iris?: string; // k2r-22: göz rengi (mavi gözlü kız)
+  apron?: string; freckles?: boolean; stubble?: string; pen?: string; streak?: string; // k2r-22: önlük, çil, sakal gölgesi, cep kalemi, saçta gri tutam
   glam?: boolean; skin?: string; lips?: string; earrings?: string; belt?: string; // k2r-19 (Asya): kirpik, allık, ruj, inci küpe, kemerli uzun kaban
 };
 export const HERO: Outfit = { top: T.hero, top2: T.hero2, shoes: "#FFFFFF" };
@@ -281,7 +286,7 @@ export const TFig: React.FC<{
     return (
       <g>
         <ellipse cx={X} cy={HY} rx={rx} ry={ry} fill="#FFFFFF" stroke={o.skin ? "#3A2418" : "none"} strokeWidth={4} />
-        {o.skin && <circle cx={X + ex * 0.7} cy={HY + 4 + ey * 0.8} r={pr + 6} fill="#4E8FC9" />}
+        {(o.skin || o.iris) && <circle cx={X + ex * 0.7} cy={HY + 4 + ey * 0.8} r={pr + 6} fill={o.iris ?? "#4E8FC9"} />}
         <circle cx={X + ex * 0.7} cy={HY + 4 + ey * 0.8} r={pr} fill={T.ink} />
         <circle cx={X + ex * 0.7 + 3} cy={HY + ey * 0.8} r={2.6} fill="#FFFFFF" />
       </g>
@@ -335,6 +340,8 @@ export const TFig: React.FC<{
       {[-96, -70, 70, 96].map((xx, i) => <path key={i} d={`M${xx},${HY + 10} q${xx < 0 ? -14 : 14},60 ${xx < 0 ? 4 : -4},120 q${xx < 0 ? 10 : -10},30 ${xx < 0 ? -4 : 4},60`} stroke={shadeOf(HC)} strokeWidth={6} fill="none" strokeLinecap="round" />)}
       {[-84, 84].map((xx, i) => <path key={`h${i}`} d={`M${xx},${HY + 30} q${xx < 0 ? -10 : 10},50 0,110`} stroke="#F4DFA8" strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7} />)}
     </g>
+  )) || (o.hair === "curly" && (
+    <g>{[[-92, 10, 34], [-84, 52, 30], [92, 10, 34], [84, 52, 30], [-60, 80, 24], [60, 80, 24]].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={HY + cy} r={r} fill={HC} />)}</g>
   )) || (o.hair === "braids" && (
     <g>{[-1, 1].map((sd) => <g key={sd} transform={`rotate(${sd * (4 + Math.sin(t * 3 + seed + sd) * 3)},${sd * 70},${HY})`}>
       {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={sd * 84} cy={HY + 20 + i * 30} rx={17 - i * 1.5} ry={20} fill={HC} stroke={shadeOf(HC)} strokeWidth={3} />)}
@@ -370,6 +377,17 @@ export const TFig: React.FC<{
       case "kalpak": return <g><path d={`M-84,${HY - 40} C-90,${HY - 130} 90,${HY - 130} 84,${HY - 40} Q0,${HY - 60} -84,${HY - 40}Z`} fill={o.hairColor ?? "#6B4A2E"} />{[-60, -30, 0, 30, 60].map((xx) => <path key={xx} d={`M${xx},${HY - 50} q6,-30 0,-60`} stroke={shadeOf(o.hairColor ?? "#6B4A2E")} strokeWidth={6} fill="none" />)}<path d={`M-88,${HY - 44} Q0,${HY - 70} 88,${HY - 44} L90,${HY - 26} Q0,${HY - 52} -90,${HY - 26}Z`} fill="#E8D9B8" /></g>;
       case "turban": return <g><ellipse cx={0} cy={HY - 72} rx={92} ry={56} fill={o.hairColor ?? "#F2EBDD"} /><path d={`M-88,${HY - 64} Q0,${HY - 120} 88,${HY - 80} M-80,${HY - 46} Q0,${HY - 96} 86,${HY - 56}`} stroke={shadeOf(o.hairColor ?? "#F2EBDD")} strokeWidth={6} fill="none" /><circle cx={0} cy={HY - 126} r={14} fill={o.hairColor === undefined ? "#3E8E5A" : shadeOf(o.hairColor)} /></g>;
       case "fedora": return <g><ellipse cx={0} cy={HY - 64} rx={120} ry={18} fill={o.hairColor ?? "#4A4036"} /><path d={`M-70,${HY - 66} C-66,${HY - 140} 66,${HY - 140} 70,${HY - 66}Z`} fill={o.hairColor ?? "#4A4036"} /><path d={`M-70,${HY - 82} Q0,${HY - 90} 70,${HY - 82} L70,${HY - 68} Q0,${HY - 76} -70,${HY - 68}Z`} fill="#1E1A16" /></g>;
+      case "curly": return <g>
+        {[[-70, -60, 34], [-36, -84, 36], [4, -94, 36], [42, -84, 34], [74, -58, 32], [-90, -24, 28], [92, -22, 28]].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={HY + cy} r={r} fill={HC} />)}
+        {[[-50, -70], [-10, -88], [30, -80], [64, -60], [-78, -40]].map(([cx, cy], i) => <path key={`c${i}`} d={`M${cx - 12},${HY + cy} q12,-14 24,0`} stroke={shadeOf(HC)} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+        {o.streak && <path d={`M18,${HY - 104} C40,${HY - 98} 60,${HY - 80} 70,${HY - 60}`} stroke={o.streak} strokeWidth={9} fill="none" strokeLinecap="round" />}
+      </g>;
+      case "bald": return <g>
+        <path d={`M-88,${HY + 14} C-94,${HY - 20} -86,${HY - 46} -70,${HY - 56} C-66,${HY - 30} -74,${HY - 4} -76,${HY + 20}Z`} fill={HC} />
+        <path d={`M88,${HY + 14} C94,${HY - 20} 86,${HY - 46} 70,${HY - 56} C66,${HY - 30} 74,${HY - 4} 76,${HY + 20}Z`} fill={HC} />
+        <ellipse cx={-22} cy={HY - 62} rx={26} ry={12} fill="#FFFFFF" opacity={0.35} />
+        <path d={`M-30,${HY - 74} q10,-6 20,0 M6,${HY - 78} q10,-6 20,0`} stroke={shadeOf(o.skin ?? "#F2C9A0")} strokeWidth={3} fill="none" opacity={0.5} />
+      </g>;
       default: return null;
     }
   };
@@ -387,6 +405,15 @@ export const TFig: React.FC<{
         {arm(-1, pose2.l, true, holdL)}
         {back}
         {torso()}
+        {o.apron && <g transform={B !== 1 ? `scale(${B},1)` : undefined}>
+          <path d={`M-40,-372 Q-44,-340 -52,-318 M40,-372 Q44,-340 52,-318`} stroke={shadeOf(o.apron)} strokeWidth={6} fill="none" />
+          <path d={`M-52,-318 L52,-318 L64,-226 Q92,-150 88,-100 Q0,-86 -88,-100 Q-92,-150 -64,-226Z`} fill={o.apron} />
+          <path d={`M-66,-226 Q0,-216 66,-226`} stroke={shadeOf(o.apron)} strokeWidth={8} fill="none" />
+          <path d={`M66,-222 q26,10 30,40 M66,-222 q18,18 12,48`} stroke={shadeOf(o.apron)} strokeWidth={7} fill="none" strokeLinecap="round" />
+          <rect x={-34} y={-190} width={68} height={46} rx={8} fill={shadeOf(o.apron)} opacity={0.45} />
+          {[[-30, -290], [20, -270], [-10, -250], [36, -300], [-40, -160], [44, -130], [0, -118], [-56, -122]].map(([cx, cy], i) => <g key={i}><circle cx={cx} cy={cy} r={6} fill="#FFFFFF" opacity={0.85} /><circle cx={cx} cy={cy} r={2.5} fill="#F6C445" /></g>)}
+        </g>}
+        {o.pen && <g><rect x={40} y={-336} width={30} height={34} rx={4} fill={shadeOf(o.top)} /><rect x={50} y={-356} width={7} height={30} rx={3} fill={o.pen} /><rect x={58} y={-350} width={6} height={22} rx={3} fill="#E8E8E8" /></g>}
         {hair()}
         {o.neck && <g transform={B !== 1 ? `scale(${B},1)` : undefined}>
           <path d={`M-66,-372 Q0,-344 66,-372 L68,-338 Q0,-306 -68,-338Z`} fill={o.neck} />
@@ -404,6 +431,8 @@ export const TFig: React.FC<{
             <ellipse cx={-50} cy={HY + 30} rx={18} ry={9} fill="#F28AA0" opacity={0.55} /><ellipse cx={50} cy={HY + 30} rx={18} ry={9} fill="#F28AA0" opacity={0.55} />
           </g>}
           {o.earrings && [-1, 1].map((sd) => <g key={`e${sd}`}><path d={`M${sd * 84},${HY + 18} v12`} stroke="#E2B65A" strokeWidth={3} /><circle cx={sd * 84} cy={HY + 38} r={10} fill={o.earrings} stroke="#D8D0C0" strokeWidth={2} /><circle cx={sd * 84 - 3} cy={HY + 35} r={3} fill="#FFFFFF" /></g>)}
+          {o.freckles && [-1, 1].map((sd) => <g key={`f${sd}`} fill="#C9805A" opacity={0.7}>{[[0, 0], [12, -6], [10, 8], [-8, 6], [22, 2]].map(([dx, dy], i) => <circle key={i} cx={sd * (40 + dx)} cy={HY + 28 + dy} r={3} />)}</g>)}
+          {o.stubble && <path d={`M-66,${HY + 30} C-60,${HY + 84} -26,${HY + 96} 0,${HY + 98} C26,${HY + 96} 60,${HY + 84} 66,${HY + 30} C40,${HY + 56} -40,${HY + 56} -66,${HY + 30}Z`} fill={o.stubble} opacity={0.32} />}
           {o.glasses && <g fill="none" stroke="#E8E8E8" strokeWidth={5}><circle cx={-28 + ex * 0.6} cy={HY} r={30} /><circle cx={28 + ex * 0.6} cy={HY} r={30} /><path d={`M${-2 + ex * 0.6},${HY} h4`} /></g>}
           {o.beard && <path d={`M-70,${HY + 20} C-70,${HY + 120} -20,${HY + 150} 0,${HY + 156} C20,${HY + 150} 70,${HY + 120} 70,${HY + 20} C50,${HY + 70} -50,${HY + 70} -70,${HY + 20}Z`} fill={o.beard} />}
           {o.mustache && <path d={`M${-30 + ex * 0.5},${MY - 14} q15,-14 30,-2 q15,-12 30,2 q-15,10 -30,2 q-15,8 -30,-2Z`} fill={o.mustacheColor ?? "#EDEDED"} />}

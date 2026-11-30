@@ -28,6 +28,7 @@ import { K2R_17_SECONDS, K2RVideo17 } from "./videos/k2r-17/K2Video";
 import { K2R_18_SECONDS, K2RVideo18 } from "./videos/k2r-18/K2Video";
 import { K2R_19_SECONDS, K2RVideo19 } from "./videos/k2r-19/K2Video";
 import { K2R_20_SECONDS, K2RVideo20 } from "./videos/k2r-20/K2Video";
+import { K2R_22_SECONDS, K2RVideo22, K2RVideo22Sessiz } from "./videos/k2r-22/K2Video";
 import { Defter, DEFTER_SECONDS } from "./videos/k1-defter/Defter";
 import { Defter2A, Defter2B, Defter2C, DEFTER2_SECONDS } from "./videos/k1-defter2/Defter2";
 import { Gercek, GERCEK_SECONDS } from "./videos/k1-gercek/Gercek";
@@ -73,6 +74,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="K2RVideo18" component={K2RVideo18} durationInFrames={Math.round(K2R_18_SECONDS * FPS)} fps={FPS} width={1920} height={1080} calculateMetadata={ready} />
     <Composition id="K2RVideo19" component={K2RVideo19} durationInFrames={Math.round(K2R_19_SECONDS * FPS)} fps={FPS} width={1920} height={1080} calculateMetadata={ready} />
     <Composition id="K2RVideo20" component={K2RVideo20} durationInFrames={Math.round(K2R_20_SECONDS * FPS)} fps={FPS} width={1920} height={1080} calculateMetadata={ready} />
+    <Composition id="K2RVideo22" component={K2RVideo22} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="K2RVideo22Sessiz" component={K2RVideo22Sessiz} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
     {/* الشورت الجاي: نفس السطر فوق (أداة السحابة بتدوّر على id="..." component={...}) */}
   </>
 );
