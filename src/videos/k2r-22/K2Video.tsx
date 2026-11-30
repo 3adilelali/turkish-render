@@ -233,7 +233,7 @@ const SHOTS: Sh[] = [
   { c: "Dokuzu kırk sekiz geçiyor", g: [1, "09:48"], tone: "warm", r: cam([1, 1.06], [960, 560], undefined, dobloYol(yolGorunum("cadde.jpg", 0), 0, { eyes: "wide", brow: "worried" })), html: q("09:48", 120, 0.1, 80) },
   { c: "Dokuzu elli iki geçe fakültenin", g: [1, "09:52"], tone: "warm", r: foto("giris.jpg", { z: [1, 1.08] }, (t, a, b) => <><Kalabalik t={t} y={1080} n={26} s={0.66} seed={1} />{kos(t, a, b, SEN, 1700, 1150, 0.7, { mouth: "open", brow: "worried" }, 1060)}</>), html: both(tg("EGE ÜNİVERSİTESİ · 09:52", "#2C4A7A"), kredi(K.giris)) },
   { c: "Önündeki sırada bir kız", g: [1, "09:54"], tone: "warm", r: foto("kapi.jpg", { z: [1.25, 1.4], c0: [900, 760] }, (t) => <><Kalabalik t={t} y={1080} n={14} s={0.66} seed={3} x0={0} x1={500} />{kiz(t, 880, 0.74, { pose: P.phone, brow: "worried", mouth: "frown", look: 0.4 }, 1050)}{teyze(t, 700, 0.74, { pose: P.reach, talk: true, mouth: "open" }, 1050)}{kizanne(t, 1060, 0.74, { pose: P.reach, mouth: "frown", dir: -1 }, 1050)}{gorevli(t, 1250, 0.78, { pose: P.hips, mouth: "flat", dir: -1 }, 1050)}</>), html: q("Bir şey takılmış galiba.", 60, 0.6) },
-  { c: "Bekleyemezsin. Kapı tam onda", g: [1, "09:57"], tone: "cool", r: foto("kapi.jpg", { z: [1.1, 1.2] }, (t) => <DemirKapi x={960} y={1060} s={0.9} close={0.25} />), html: q("Kapı tam 10:00'da kapanır.", 64, 0.3, 80) },
+  { c: "Bir şey takılmış galiba", g: [1, "09:57"], tone: "cool", r: foto("kapi.jpg", { z: [1.1, 1.2] }, (t) => <DemirKapi x={960} y={1060} s={0.9} close={0.25} />), html: q("Kapı tam 10:00'da kapanır.", 64, 0.3, 80) },
   { c: "Pardon! Geç kalıyorum", g: [1, "09:58"], tone: "warm", r: foto("kapi.jpg", { z: [1.3, 1.42], c0: [960, 780] }, (t, a) => <>{kos(t, a, a + 1.4, SEN, 600, 1100, 0.78, { mouth: "open", talk: true }, 1060)}{kiz(t, 1000, 0.74, { pose: t > a + 0.9 ? P.shock : P.phone, brow: "worried", mouth: t > a + 0.9 ? "o" : "frown", dir: -1 }, 1050)}</>), html: q("“Pardon! Geç kalıyorum!”", 70, 0.15) },
   { c: "Omzunla itip geçiyorsun", g: [1, "09:58"], tone: "cool", sfx: "splash", r: (t, a, b) => <TCam t={t} a={a} b={b} z={[1.0, 1.1]} c0={[960, 760]}><rect width={1920} height={1080} fill="#9A9A96" /><rect width={1920} height={1080} fill="url(#tStone)" opacity={0.6} /><Sise x={960} y={lerp(300, 900, ramp(t, a, a + 0.4))} s={1.1} label={1} broken={ramp(t, a + 0.4, a + 0.6)} />{t > a + 0.45 && <ellipse cx={960} cy={940} rx={lerp(40, 520, ramp(t, a + 0.45, b))} ry={lerp(10, 90, ramp(t, a + 0.45, b))} fill="#7FB8D8" opacity={0.55} />}</TCam> },
   { c: "Arkana bakmıyorsun", g: [1, "09:59"], tone: "cool", r: foto("kapi.jpg", { z: [1.15, 1.22], c0: [1100, 760] }, (t, a, b) => <>{walk(t, a, b, SEN, 1100, 1500, 0.72, { mouth: "flat" }, 1060)}{kiz(t, 760, 0.74, { pose: P.shrug, brow: "worried", mouth: "frown", lookY: 1 }, 1050)}<ellipse cx={760} cy={1066} rx={160} ry={22} fill="#7FB8D8" opacity={0.5} /></>) },
@@ -553,6 +553,11 @@ export const TIMED: Timed[] = (() => {
     if (s.g) { gun = s.g[0]; saat = s.g[1]; }
     return { ...s, from, to: 0, gun, saat };
   });
+  // Kısa çekim (<1.4 sn, kart <1.8 sn) okunacak kadar kalır: sonraki çekimin başını iter, sonraki en az 1.5 sn kalırsa (2026-11-30, sıkı ses).
+  for (let i = 0; i + 1 < raw.length; i++) {
+    const min = raw[i].hud === false ? 1.8 : 1.4, nextEnd = i + 2 < raw.length ? raw[i + 2].from : K2R_22_SECONDS;
+    if (raw[i + 1].from - raw[i].from < min) raw[i + 1].from = Math.min(raw[i].from + min, Math.max(raw[i + 1].from, nextEnd - 1.5));
+  }
   raw.forEach((s, i) => (s.to = i + 1 < raw.length ? raw[i + 1].from : K2R_22_SECONDS));
   return raw;
 })();
