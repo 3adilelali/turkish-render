@@ -13,6 +13,7 @@ import { K6_10_SECONDS, K6Video10 } from "./videos/k6-10/K6Video";
 import { K6_11_SECONDS, K6Video11 } from "./videos/k6-11/K6Video";
 import { K612_SECONDS, K612Video } from "./videos/k6-12/Video";
 import { K613_SECONDS, K613Video } from "./videos/k6-13/Video";
+import { R14_SECONDS, Reel14 } from "./videos/k6-r14/Reel";
 import { K7_01_SECONDS, K7Video01 } from "./videos/k7-01/K7Video";
 import { K7_02_SECONDS, K7Video02 } from "./videos/k7-02/K7Video";
 import { K7_03_SECONDS, K7Video03 } from "./videos/k7-03/K7Video";
@@ -80,6 +81,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="K2RVideo20" component={K2RVideo20} durationInFrames={Math.round(K2R_20_SECONDS * FPS)} fps={FPS} width={1920} height={1080} calculateMetadata={ready} />
     <Composition id="K2RVideo22" component={K2RVideo22} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="K2RVideo22Sessiz" component={K2RVideo22Sessiz} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="K6R14Reel" component={Reel14} durationInFrames={Math.round(R14_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     {/* الشورت الجاي: نفس السطر فوق (أداة السحابة بتدوّر على id="..." component={...}) */}
   </>
 );
