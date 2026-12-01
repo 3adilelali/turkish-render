@@ -1,0 +1,78 @@
+# تصدير HyperFrames سحابي (القناة 3، المحرك-hf). أدوات/cloud-render-hf.mjs بيرفع المشروع (job.tar) وبيشغّل هالملف.
+# الفيديو بينقسم قطع بالثواني (--start/--end) على كذا جهاز، كل قطعة صورة بس، والصوت بينعمل مرة وحدة بالدمج
+# من نفس عناصر <audio> بـ index.html (الراوي + المؤثرات بنفس العلو والتوقيت)، لحتى ما يصير طقّ عند الوصلات.
+name: render-hf
+on:
+  workflow_dispatch:
+    inputs:
+      job: {description: "release tag holding job.tar", required: true}
+      chunks: {description: "number of machines", required: true}
+      list: {description: "JSON list of chunk indexes", required: true}
+      dur: {description: "film length in seconds", required: true}
+permissions:
+  contents: write
+concurrency: {group: "${{ inputs.job }}"}
+env:
+  GH_TOKEN: ${{ github.token }}
+  HV: "0.10.4"
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix: {chunk: "${{ fromJson(inputs.list) }}"}
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: gh release download "${{ inputs.job }}" -p job.tar -R "$GITHUB_REPOSITORY" && mkdir p && tar -xf job.tar -C p && rm job.tar
+      - name: deps
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq fonts-noto-color-emoji ffmpeg
+      - name: render chunk
+        working-directory: p
+        run: |
+          N=${{ inputs.chunks }}; i=${{ matrix.chunk }}; D=${{ inputs.dur }}
+          F=$(python3 -c "import math;print(math.ceil($D*30-1e-6))")
+          a=$(( i * F / N )); b=$(( (i + 1) * F / N ))
+          S=$(python3 -c "print($a/30)"); E=$(python3 -c "print($b/30)")
+          echo "frames $F · chunk $i: $a-$b ($S-$E s)"
+          mkdir -p ../out && echo "$F" > ../out/frames
+          npx --yes hyperframes@$HV render --output "../out/part-$(printf %03d $i).mp4" --fps 30 --quality high --start "$S" --end "$E" --workers auto
+      - uses: actions/upload-artifact@v4
+        with: {name: "part-${{ matrix.chunk }}", path: out/, retention-days: 1}
+
+  merge:
+    needs: video
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: parts, merge-multiple: true}
+      - run: gh release download "${{ inputs.job }}" -p job.tar -R "$GITHUB_REPOSITORY" && mkdir p && tar -xf job.tar -C p && rm job.tar
+      - run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          F=$(cat parts/frames)
+          for f in $(ls parts/part-*.mp4 | sort); do echo "file '$PWD/$f'"; done > list.txt
+          [ "$(wc -l < list.txt)" = "${{ inputs.chunks }}" ] || { echo "missing chunks"; exit 1; }
+          ffmpeg -v error -f concat -safe 0 -i list.txt -an -c:v copy video.mp4
+          # الصوت: نفس عناصر <audio> تبع index.html
+          python3 - <<'PY'
+          import re, subprocess
+          h = open("p/index.html", encoding="utf-8").read()
+          ins, flt, n = [], [], 0
+          for m in re.finditer(r"<audio\b([^>]*)>", h):
+              a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+              ins += ["-i", "p/" + a["src"]]
+              d = int(round(float(a.get("data-start", 0)) * 1000)); v = float(a.get("data-volume", 1))
+              dur = a.get("data-duration")
+              t = f",atrim=0:{dur}" if dur else ""
+              flt.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo{t},volume={v},adelay={d}|{d}[a{n}]"); n += 1
+          flt.append("".join(f"[a{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0:duration=longest[m]")
+          subprocess.run(["ffmpeg", "-v", "error", *ins, "-filter_complex", ";".join(flt), "-map", "[m]", "-c:a", "pcm_s16le", "mix.wav"], check=True)
+          PY
+          ffmpeg -v error -i video.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 320k -shortest -movflags +faststart final.mp4
+          got=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 final.mp4)
+          echo "frames expected $F · got $got"
+          [ "$got" = "$F" ] || exit 1
+          echo "$F" > frames.json
+          gh release upload "${{ inputs.job }}" final.mp4 frames.json -R "$GITHUB_REPOSITORY" --clobber
