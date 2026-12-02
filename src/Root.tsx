@@ -18,6 +18,7 @@ import { R15_SECONDS, Reel15 } from "./videos/k6-r15/Reel";
 import { R16_SECONDS, Reel16 } from "./videos/k6-r16/Reel";
 import { R17_SECONDS, Reel17 } from "./videos/k6-r17/Reel";
 import { R18_SECONDS, Reel18 } from "./videos/k6-r18/Reel";
+import { R19_SECONDS, Reel19 } from "./videos/k6-r19/Reel";
 import { K7_01_SECONDS, K7Video01 } from "./videos/k7-01/K7Video";
 import { K7_02_SECONDS, K7Video02 } from "./videos/k7-02/K7Video";
 import { K7_03_SECONDS, K7Video03 } from "./videos/k7-03/K7Video";
@@ -90,6 +91,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="K6R16Reel" component={Reel16} durationInFrames={Math.round(R16_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="K6R17Reel" component={Reel17} durationInFrames={Math.round(R17_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="K6R18Reel" component={Reel18} durationInFrames={Math.round(R18_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
+    <Composition id="K6R19Reel" component={Reel19} durationInFrames={Math.round(R19_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     {/* الشورت الجاي: نفس السطر فوق (أداة السحابة بتدوّر على id="..." component={...}) */}
   </>
 );
