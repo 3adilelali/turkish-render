@@ -210,15 +210,15 @@ export const Dukkan: React.FC<{ t: number; night?: number; slit?: number; burn?:
       {kenan && <g>
         <rect x={1050} y={700} width={420} height={130} rx={10} fill="#6B4A2E" /><rect x={1040} y={690} width={440} height={20} rx={6} fill="#8A6038" />
       </g>}
+      {/* is / yanık: karakterlerin ARKASINDA kalsın, yüzler görünsün */}
+      {burn > 0 && <rect width={W} height={H} fill="url(#isGrad)" opacity={burn} />}
+      <defs><radialGradient id="isGrad" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stopColor="#0C0907" stopOpacity="0.55" /><stop offset="1" stopColor="#0C0907" stopOpacity="0.2" /></radialGradient></defs>
       {children}
       {/* kepenk aralığından gelen ince ışık */}
       {night > 0 && slit > 0 && <g>
         <path d={`M0,1060 L${W},1060 L${W},1080 L0,1080Z`} fill="#CFE6FF" opacity={0.25 * slit} />
         <path d={`M200,1060 L1700,1060 L1900,880 L20,880Z`} fill="#BFD8FF" opacity={0.05 * slit} />
       </g>}
-      {/* is / yanık */}
-      {burn > 0 && <rect width={W} height={H} fill="url(#isGrad)" opacity={burn} />}
-      <defs><radialGradient id="isGrad" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stopColor="#0C0907" stopOpacity="0.85" /><stop offset="1" stopColor="#0C0907" stopOpacity="0.3" /></radialGradient></defs>
       {fire > 0 && <Ates t={t} x={960} y={1000} w={520} k={fire} />}
       {foam > 0 && <Kopuk t={t} x={960} y={860} k={foam} />}
       {night > 0 && <rect width={W} height={H} fill="#06080C" opacity={0.42 * night * (1 - fire * 0.6)} />}
