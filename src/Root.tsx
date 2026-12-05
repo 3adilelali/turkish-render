@@ -37,6 +37,7 @@ import { K2R_18_SECONDS, K2RVideo18 } from "./videos/k2r-18/K2Video";
 import { K2R_19_SECONDS, K2RVideo19 } from "./videos/k2r-19/K2Video";
 import { K2R_20_SECONDS, K2RVideo20 } from "./videos/k2r-20/K2Video";
 import { K2R_22_SECONDS, K2RVideo22, K2RVideo22Sessiz } from "./videos/k2r-22/K2Video";
+import { K2R_23_SECONDS, K2RVideo23, K2RVideo23Sessiz } from "./videos/k2r-23/K2Video";
 import { Defter, DEFTER_SECONDS } from "./videos/k1-defter/Defter";
 import { Defter2A, Defter2B, Defter2C, DEFTER2_SECONDS } from "./videos/k1-defter2/Defter2";
 import { Gercek, GERCEK_SECONDS } from "./videos/k1-gercek/Gercek";
@@ -86,6 +87,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="K2RVideo20" component={K2RVideo20} durationInFrames={Math.round(K2R_20_SECONDS * FPS)} fps={FPS} width={1920} height={1080} calculateMetadata={ready} />
     <Composition id="K2RVideo22" component={K2RVideo22} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="K2RVideo22Sessiz" component={K2RVideo22Sessiz} durationInFrames={Math.round(K2R_22_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="K2RVideo23" component={K2RVideo23} durationInFrames={Math.round(K2R_23_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="K2RVideo23Sessiz" component={K2RVideo23Sessiz} durationInFrames={Math.round(K2R_23_SECONDS * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="K6R14Reel" component={Reel14} durationInFrames={Math.round(R14_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="K6R15Reel" component={Reel15} durationInFrames={Math.round(R15_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="K6R16Reel" component={Reel16} durationInFrames={Math.round(R16_SECONDS * FPS)} fps={FPS} width={1080} height={1920} />
